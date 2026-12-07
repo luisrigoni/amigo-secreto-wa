@@ -1,0 +1,9 @@
+{
+  "name": "amigo-secreto-wa",
+  "private": true,
+  "description": "Sorteio de amigo secreto para grupos do WhatsApp, 100% no navegador.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "python3 -m http.server 8000"
+  }
+}

@@ -1,0 +1,5 @@
+node_modules/
+ferramentas/.wwebjs_auth/
+ferramentas/.wwebjs_cache/
+membros-*.csv
+amigo-secreto-*.csv

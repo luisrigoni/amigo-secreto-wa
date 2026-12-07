@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amigo Secreto do WhatsApp</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Tela de revelação (aberta pelo link secreto) -->
+  <main id="revelacao" hidden>
+    <section class="cartao centro">
+      <p class="rotulo" id="rev-grupo"></p>
+      <h1>Olá, <span id="rev-nome"></span>!</h1>
+      <p>Seu amigo secreto já foi sorteado. Confira longe de olhares curiosos.</p>
+      <button id="rev-botao" class="primario grande">Revelar meu amigo secreto</button>
+      <div id="rev-resultado" hidden>
+        <p class="rotulo">Você tirou</p>
+        <p class="amigo" id="rev-amigo"></p>
+        <p id="rev-detalhes"></p>
+        <p class="dica">Guarde este link: ele é o seu comprovante. Não encaminhe para ninguém.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Painel do organizador -->
+  <main id="organizador" hidden>
+    <header>
+      <h1>🎁 Amigo Secreto do WhatsApp</h1>
+      <p>Tudo roda no seu navegador: nenhum dado é enviado a servidor algum.</p>
+    </header>
+
+    <section class="cartao">
+      <h2>1. Dados da brincadeira</h2>
+      <div class="grade">
+        <label>Nome do grupo<input id="cfg-grupo" placeholder="Família Silva"></label>
+        <label>Valor sugerido<input id="cfg-valor" placeholder="R$ 100"></label>
+        <label>Data da troca<input id="cfg-data" type="date"></label>
+      </div>
+      <label>Observações (opcional)<input id="cfg-obs" placeholder="Ceia na casa da vó, às 20h"></label>
+    </section>
+
+    <section class="cartao">
+      <h2>2. Participantes</h2>
+      <p class="dica">Todos os membros do grupo entram no sorteio. Escolha uma forma de trazer a lista; desmarque quem não for participar.</p>
+      <details open>
+        <summary>A) Lista completa de membros (recomendado)</summary>
+        <ol class="passos">
+          <li>Rode <code>ferramentas/listar-membros.js</code> (veja o README): ele conecta ao WhatsApp Web pelo QR code e gera <code>membros-&lt;grupo&gt;.csv</code> com <b>todos</b> os membros e telefones.</li>
+          <li>Selecione o arquivo .csv abaixo.</li>
+        </ol>
+        <p class="dica">Sem o script: no WhatsApp Web, abra o grupo; abaixo do nome aparece a lista de membros separada por vírgulas. Copie-a (ou os dados do grupo) e cole na opção C.</p>
+      </details>
+      <details>
+        <summary>B) Exportação da conversa (parcial)</summary>
+        <ol class="passos">
+          <li>No WhatsApp, abra o grupo → <b>Mais → Exportar conversa → Sem mídia</b>.</li>
+          <li>Selecione o arquivo (.zip ou .txt) abaixo.</li>
+        </ol>
+        <p class="dica">Só traz quem mandou mensagem, entrou ou foi adicionado no período exportado — confira e complete quem faltar.</p>
+      </details>
+      <label>Arquivo (.csv, .txt ou .zip)<input type="file" id="arquivo" accept=".csv,.txt,.zip,text/plain,text/csv,application/zip"></label>
+      <details>
+        <summary>C) Colar uma lista</summary>
+        <p class="dica">Uma pessoa por linha (<code>Maria - 11 98765-4321</code> ou só <code>Maria</code>), ou a linha de membros do WhatsApp Web separada por vírgulas.</p>
+        <textarea id="lista" rows="6" placeholder="Ana - (11) 91234-5678&#10;Bruno - 21 99876-5432&#10;Carla"></textarea>
+        <button id="btn-lista">Adicionar à lista</button>
+      </details>
+
+      <table id="tabela">
+        <thead><tr><th>Participa</th><th>Nome</th><th>WhatsApp (com DDD)</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="linha">
+        <button id="btn-novo">+ Adicionar pessoa</button>
+        <button id="btn-limpar" class="perigo">Limpar lista</button>
+        <span id="contagem" class="dica"></span>
+      </div>
+    </section>
+
+    <section class="cartao">
+      <h2>3. Restrições (opcional)</h2>
+      <p class="dica">Pares que não podem se tirar (ex.: casais). Vale nos dois sentidos.</p>
+      <div class="linha">
+        <select id="res-a"></select><span>×</span><select id="res-b"></select>
+        <button id="btn-res">Adicionar</button>
+      </div>
+      <ul id="restricoes"></ul>
+    </section>
+
+    <section class="cartao">
+      <h2>4. Sortear</h2>
+      <label class="check"><input type="checkbox" id="opt-roda"> Roda única (A tira B, B tira C… até voltar em A)</label>
+      <label class="check"><input type="checkbox" id="opt-ver"> Quero ver o resultado (o organizador deixa de participar às cegas)</label>
+      <button id="btn-sortear" class="primario grande">Sortear</button>
+      <p id="erro" class="erro"></p>
+    </section>
+
+    <section class="cartao" id="secao-envio" hidden>
+      <h2>5. Enviar a cada participante</h2>
+      <p class="dica">Cada pessoa recebe uma mensagem <b>no privado</b> com um link que mostra só o amigo dela.
+        Toque em “Enviar” para abrir o WhatsApp com a mensagem pronta. Para quem não tem número, use “Copiar”.</p>
+      <p class="aviso" id="aviso-local" hidden>⚠️ Esta página foi aberta como arquivo local. Para que os links funcionem no celular dos participantes, publique-a (ex.: GitHub Pages) — veja o README.</p>
+      <div id="envios"></div>
+      <div class="linha">
+        <button id="btn-backup">Baixar backup do sorteio</button>
+        <button id="btn-refazer" class="perigo">Descartar e sortear de novo</button>
+      </div>
+    </section>
+
+    <footer class="dica">Sorteio com gerador aleatório criptográfico do navegador. Ninguém tira a si mesmo.</footer>
+  </main>
+
+  <script src="js/zip.js"></script>
+  <script src="js/sorteio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "amigo-secreto-wa-ferramentas",
+  "private": true,
+  "description": "Lista todos os membros de um grupo do WhatsApp em CSV para importar no sorteio.",
+  "scripts": {
+    "membros": "node listar-membros.js"
+  },
+  "dependencies": {
+    "qrcode-terminal": "^0.12.0",
+    "whatsapp-web.js": "^1.26.0"
+  }
+}
