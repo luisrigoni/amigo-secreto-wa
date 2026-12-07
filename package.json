@@ -1,9 +1,13 @@
 {
   "name": "amigo-secreto-wa",
   "private": true,
-  "description": "Sorteio de amigo secreto para grupos do WhatsApp, 100% no navegador.",
+  "description": "Amigo secreto por convite, com menores sob responsabilidade de adultos. Vercel + Supabase.",
+  "engines": { "node": ">=18" },
   "scripts": {
-    "test": "node --test tests/*.test.js",
-    "start": "python3 -m http.server 8000"
+    "dev": "node dev.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
   }
 }

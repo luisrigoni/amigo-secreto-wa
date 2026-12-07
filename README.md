@@ -1,62 +1,55 @@
-# 🎁 Amigo Secreto do WhatsApp
+# 🎁 Amigo Secreto
 
-Sorteio de amigo secreto com **todos os membros de um grupo do WhatsApp**. Cada participante recebe,
-no privado, um link que revela só o amigo dele. Tudo roda no navegador: não há servidor nem banco de dados.
+Amigo secreto por **link de convite**: o organizador manda o convite no grupo do WhatsApp, cada adulto se inscreve
+e pode incluir os **menores sob sua responsabilidade**. O sorteio roda no servidor e **ninguém, nem o organizador,
+vê quem tirou quem**: cada adulto vê o próprio resultado e o dos seus menores no seu link pessoal.
 
-## Como funciona
+Hospedagem: **Vercel** (páginas e função `/api/acao`) + **Supabase** (banco Postgres).
 
-1. **Dados da brincadeira** – nome do grupo, valor sugerido, data e observações.
-2. **Participantes** – importe os membros do grupo (veja abaixo). Todos entram marcados; desmarque quem não participa e complete nomes/telefones que faltarem.
-3. **Restrições** (opcional) – pares que não podem se tirar (ex.: casais), nos dois sentidos.
-4. **Sortear** – opção de *roda única* (A→B→C→…→A) e de o organizador ver ou não o resultado (padrão: não vê).
-5. **Enviar** – para cada pessoa, “Enviar no WhatsApp” abre `wa.me/<número>` com a mensagem pronta e o link secreto; “Copiar mensagem” serve para quem não tem número cadastrado.
+## Fluxo
 
-O link secreto leva o resultado no fragmento da URL (`#r=…`), que o navegador não envia a servidor algum. O conteúdo é **ofuscado, não criptografado**: impede leitura de relance, mas quem abrir o link de outra pessoa vê o amigo dela. Por isso as mensagens vão no privado, não no grupo.
+1. **Organizador** cria o amigo secreto em `/` (nome, valor, data, observações) e cai no painel `/admin#<token>`.
+2. **Convite**: “Enviar convite no WhatsApp” abre o WhatsApp com a mensagem e o link `/c/<código>`; escolha o grupo.
+3. **Inscrição**: cada adulto informa nome e WhatsApp e adiciona menores (opcional). Recebe o link pessoal `/p#<token>`
+   e pode mandá-lo para o próprio WhatsApp para não perder. Até o sorteio, pode incluir/remover menores, corrigir dados ou sair.
+4. **Regras** (painel): pares que não podem se tirar; “responsável e seus menores não se tiram”; roda única.
+5. **Sortear** fecha as inscrições. “Avisar no WhatsApp” manda ao grupo o aviso de que o sorteio saiu.
+6. Cada adulto abre o seu link e revela o seu amigo e o de cada menor. Quem tirou um menor vê de quem ele é dependente.
 
-## Trazer todos os membros do grupo
+Quem perdeu o link: no painel, “Reenviar link” gera um novo (o anterior deixa de funcionar) e abre o WhatsApp da pessoa.
+“Desfazer sorteio” apaga o resultado e reabre as inscrições.
 
-O WhatsApp não oferece exportação oficial da lista de membros. Há três caminhos:
+## Segurança
 
-| Opção | Traz todos os membros? | Telefones |
-|---|---|---|
-| **A) Script `ferramentas/listar-membros.js`** (recomendado) | Sim | Sim, salvo quando a privacidade do WhatsApp oculta o número |
-| **C) Colar a linha de membros do WhatsApp Web** (abaixo do nome do grupo) | Sim, se a lista não vier truncada | Só de quem não está salvo nos seus contatos |
-| **B) Exportar conversa** (Mais → Exportar conversa → Sem mídia; aceita .zip ou .txt) | Não: só quem mandou mensagem, entrou ou foi adicionado no período | Só de quem não está salvo nos seus contatos |
+- O navegador nunca acessa o banco: só a função da Vercel, com a chave secreta do Supabase. As tabelas têm RLS ligado e
+  nenhuma política, então a chave pública não lê nada.
+- Os links de organizador e de participante são tokens aleatórios de 192 bits que vão no fragmento (`#`) da URL, que não
+  é enviado em requisições nem em `Referer`. O banco guarda só o SHA-256 deles.
+- O painel do organizador não recebe resultados do sorteio.
+- O sorteio usa `crypto` (CSPRNG), é uniforme entre todos os resultados válidos e é gravado de forma atômica (`aplicar_sorteio`).
+- Um WhatsApp só pode se inscrever uma vez por amigo secreto.
 
-### Script de membros (opção A)
+## Implantação
 
-Requer Node.js 18+ e Chrome/Chromium (o `whatsapp-web.js` instala um via Puppeteer).
+### 1. Supabase
+1. Crie um projeto em <https://supabase.com>.
+2. No **SQL Editor**, rode `supabase/schema.sql`.
+3. Em **Project Settings → API**, copie a **Project URL** e a chave **service_role** (ou uma *secret key*).
+
+### 2. Vercel
+1. Importe este repositório em <https://vercel.com/new> (Framework Preset: **Other**; o `vercel.json` já define tudo).
+2. Em **Settings → Environment Variables**, crie:
+   - `SUPABASE_URL` = Project URL
+   - `SUPABASE_SERVICE_ROLE_KEY` = chave service_role/secret
+3. Faça o deploy. A cada push no branch de produção, a Vercel publica de novo.
+
+## Desenvolvimento
 
 ```bash
-cd ferramentas
 npm install
-node listar-membros.js                  # lista seus grupos
-node listar-membros.js "Família Silva"  # gera membros-Família Silva.csv
-```
-
-Na primeira execução, escaneie o QR code no celular (**WhatsApp → Aparelhos conectados → Conectar um aparelho**). A sessão fica em `ferramentas/.wwebjs_auth/`; apague a pasta para desconectar. O script só lê a lista de membros, não envia mensagens.
-
-> ⚠️ `whatsapp-web.js` é uma biblioteca **não oficial** que automatiza o WhatsApp Web. O uso é por sua conta e risco perante os termos do WhatsApp. Se preferir não usar, siga com as opções B ou C.
-
-Depois, selecione o `.csv` no app (campo “Arquivo”). O formato é `nome;telefone`, um por linha.
-
-## Publicar (necessário para os links abrirem no celular dos participantes)
-
-O app é estático (`index.html`, `css/`, `js/`). Os links secretos apontam para o endereço onde a página foi aberta, então ela precisa estar publicada:
-
-- **GitHub Pages**: Settings → Pages → Deploy from branch → `/ (root)`. Em repositório privado, exige plano pago do GitHub.
-- Ou qualquer hospedagem estática (Netlify, Cloudflare Pages, Vercel).
-
-Para testar localmente: `npm start` e abra `http://localhost:8000`.
-
-## Garantias do sorteio
-
-- Ninguém tira a si mesmo; todos dão e recebem exatamente um presente; restrições são respeitadas.
-- Aleatoriedade via `crypto.getRandomValues`. O sorteio é **uniforme** entre todos os resultados válidos (amostragem por rejeição); com restrições muito apertadas, cai para uma busca com retrocesso que sempre encontra uma solução se ela existir.
-- O estado fica no `localStorage` do navegador do organizador (inclusive o resultado). “Baixar backup” gera um CSV com os links, para reenviar a quem perder o seu.
-
-## Testes
-
-```bash
+npm run dev     # http://localhost:3000 — banco em memória (ou Supabase, se as variáveis estiverem definidas)
 npm test
 ```
+
+Estrutura: `public/` (páginas), `api/acao.js` (função serverless), `lib/servico.js` (regras), `lib/sorteio.js` (sorteio),
+`lib/repo-supabase.js` / `lib/repo-memoria.js` (dados), `supabase/schema.sql` (banco).
