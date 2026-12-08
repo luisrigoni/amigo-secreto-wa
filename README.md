@@ -31,12 +31,20 @@ Quem perdeu o link: no painel, “Reenviar link” gera um novo (o anterior deix
 
 ## Implantação
 
-### 1. Supabase
+### Caminho curto: integração Supabase na Vercel
+1. Importe este repositório em <https://vercel.com/new> (Framework Preset: **Other**) e faça o deploy.
+2. No projeto da Vercel, aba **Storage → Create Database → Supabase**, e conecte ao projeto. A integração cria as
+   variáveis `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` (a API também aceita `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SECRET_KEY`).
+3. Abra o Supabase pela integração e, no **SQL Editor**, rode `supabase/schema.sql`.
+4. Na Vercel, **Deployments → ⋯ → Redeploy**, para a função passar a ler as variáveis.
+
+### Caminho manual
+#### 1. Supabase
 1. Crie um projeto em <https://supabase.com>.
 2. No **SQL Editor**, rode `supabase/schema.sql`.
 3. Em **Project Settings → API**, copie a **Project URL** e a chave **service_role** (ou uma *secret key*).
 
-### 2. Vercel
+#### 2. Vercel
 1. Importe este repositório em <https://vercel.com/new> (Framework Preset: **Other**; o `vercel.json` já define tudo).
 2. Em **Settings → Environment Variables**, crie:
    - `SUPABASE_URL` = Project URL

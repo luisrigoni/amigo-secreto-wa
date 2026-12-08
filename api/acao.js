@@ -5,8 +5,10 @@ const { criarServico } = require('../lib/servico');
 let servico;
 function obterServico() {
   if (servico) return servico;
-  const url = process.env.SUPABASE_URL;
-  const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Nomes próprios ou os criados pela integração Supabase da Vercel.
+  const env = process.env;
+  const url = env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL;
+  const chave = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SECRET_KEY;
   let repo;
   if (url && chave) {
     repo = require('../lib/repo-supabase').criarRepoSupabase(url, chave);
